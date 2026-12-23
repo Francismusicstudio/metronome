@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="메트로놈">
+<meta name="theme-color" content="#080c18"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>메트로놈</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#080c18;overflow:hidden;overscroll-behavior:none}
+body{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff;word-break:keep-all;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:600 18px -apple-system,"Apple SD Gothic Neo",sans-serif;color:inherit;border:0;background:#ffffff1c;cursor:pointer;touch-action:none}
+button:active{background:#ffffff38}
+#app{position:relative;height:100dvh;max-width:430px;max-height:932px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 38%,#1c2c4f,#080c18 72%)}
+#c{position:absolute;right:24px;top:calc(env(safe-area-inset-top) + 12px);width:54px;height:54px;border-radius:27px;font-size:26px;font-weight:800;background:#FFC53D;color:#2a1c00}#c:active,#c.on{background:#FFB300}#c.on{box-shadow:0 0 0 4px #FFC53D66,0 0 26px #FFB300cc}
+#meter{font-size:22px;padding:10px 22px;border-radius:24px;flex:none}#meter i{font-style:normal;opacity:.6;font-size:13px;margin-left:6px}
+#svg{flex:1;min-height:0;width:100%;margin:10px 0 8px;overflow:visible;touch-action:none}
+text{font-family:-apple-system,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.num{display:flex;align-items:center;justify-content:space-between;width:100%;flex:none}
+.num button{width:62px;height:62px;border-radius:31px;font-size:34px;font-weight:400;line-height:1}
+.nn{text-align:center}.nn b{display:block;font-size:76px;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums}.nn span{font-size:16px;opacity:.72}
+.bt{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;flex:none}
+#tap,#save{width:104px;height:92px;border-radius:28px;font-size:25px;font-weight:800;letter-spacing:.5px}
+#tap.hit{background:#64D2FF;color:#08101f}
+#play{width:100px;height:100px;border-radius:50px;background:#64D2FF;display:grid;place-items:center}#play:active{background:#9be4ff}#play svg{width:46px;fill:#08101f}
+#sheet{position:absolute;inset:0;background:#0009;display:none;align-items:flex-end;z-index:5}#sheet.on{display:flex}
+#box{width:100%;max-height:80%;overflow:auto;background:#16213d;border-radius:32px 32px 0 0;padding:24px 22px calc(env(safe-area-inset-bottom) + 26px);touch-action:pan-y}
+#box h3{font-size:19px;margin-bottom:14px;text-align:center}.gr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.gr button{padding:14px 6px;border-radius:20px;font-size:23px}.gr small{display:block;font-size:13px;font-weight:400;opacity:.65;margin-top:2px}.gr .on,.wide{background:#64D2FF!important;color:#08101f}
+.wide{width:100%;padding:16px;border-radius:20px;margin-bottom:12px}.rw{display:flex;gap:8px;margin-top:8px}.rw button{padding:15px;border-radius:18px}.rw button:first-child{flex:1;text-align:left}.no{text-align:center;opacity:.6;font-size:15px;padding:10px}
+</style></head><body><div id="app">
+<button id="meter"><span id="mt"></span><i>▼</i></button>
+<button id="c" aria-label="도 소리">C</button>
+<svg id="svg" viewBox="0 0 342 470"><defs>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7fe0"/><stop offset="1" stop-color="#1b3a86"/></linearGradient>
+<linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14264f"/><stop offset="1" stop-color="#0b1530"/></linearGradient>
+<radialGradient id="hl"><stop offset="0" stop-color="#64D2FF" stop-opacity=".6"/><stop offset="1" stop-color="#64D2FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="hr"><stop offset="0" stop-color="#FF375F" stop-opacity=".75"/><stop offset="1" stop-color="#FF375F" stop-opacity="0"/></radialGradient></defs>
+<path d="M112 8h118l56 440a14 14 0 0 1-14 16H70a14 14 0 0 1-14-16z" fill="url(#bd)"/><path d="M124 24h94l45 382H79z" fill="url(#pl)"/>
+<g id="sc"></g>
+<g id="arm"><path d="M171 410V14" stroke="#eaf4ff" stroke-width="4" stroke-linecap="round"/><g id="wt"><circle r="36" fill="url(#hl)"/><path d="M-18-13h36l-5 27h-26z" fill="#64D2FF"/></g></g>
+<path d="M64 402h214l8 48a14 14 0 0 1-14 14H70a14 14 0 0 1-14-14z" fill="#23489c"/><g id="dots"></g>
+<g id="bub" style="display:none"><rect x="-46" y="-32" width="92" height="64" rx="22" fill="#fff"/><text text-anchor="middle" y="14" font-size="40" font-weight="800" fill="#123">72</text></g></svg>
+<div class="num"><button id="dn" aria-label="느리게">−</button><div class="nn"><b id="bpm"></b><span id="nm"></span></div><button id="up" aria-label="빠르게">+</button></div>
+<div class="bt"><button id="tap">TAP</button><button id="play" aria-label="재생"><svg viewBox="0 0 24 24"><path id="pp"/></svg></button><button id="save">SAVE</button></div>
+<div id="sheet"><div id="box"></div></div>
+</div><script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+// 옛날 메트로놈 눈금
+const M=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208],Y0=44,Y1=392,ST=(Y1-Y0)/(M.length-1),CX=171,CY=410;
+// 박자: 숫자 하나가 소리 하나. 2=첫 박(종소리), 1=센 박, 0=보통, -1=사이에 작게. div=숫자 한 번에 소리 몇 개
+const MT={'2/4':['2/4',[2,0]],'3/4':['3/4',[2,0,0]],'4/4':['4/4',[2,0,0,0]],'5/4':['5/4',[2,0,0,1,0],1,'3 · 2'],'6/8':['6/8',[2,-1,-1,1,-1,-1],3],'9/8':['9/8',[2,-1,-1,1,-1,-1,1,-1,-1],3],'12/8':['12/8',[2,-1,-1,1,-1,-1,1,-1,-1,1,-1,-1],3],'5/8':['5/8',[2,0,1,0,0],1,'2 · 3'],'7/8':['7/8',[2,0,1,0,1,0,0],1,'2 · 2 · 3'],'x':['박자 없이',[0]]};
+let S={bpm:72,m:'4/4',list:[]};try{Object.assign(S,JSON.parse(localStorage.getItem('metro')||'{}'))}catch(e){}if(!MT[S.m])S.m='4/4';if(!Array.isArray(S.list))S.list=[];
+const keep=()=>{try{localStorage.setItem('metro',JSON.stringify(S))}catch(e){}};
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;p.append(e);return e};
+const marks=M.map((m,i)=>{const s=i%2?1:-1,y=Y0+i*ST;return[el('path',{d:`M${CX+s*5} ${y}h${s*17}`,'stroke-width':1.3},$('sc')),el('text',{x:CX+s*28,y:y+4,'text-anchor':s<0?'end':'start'},$('sc'),m)]});
+// 눈금 사이 숫자(71, 73…)도 제자리에
+const yOf=b=>{let i=0;while(i<M.length-2&&M[i+1]<=b)i++;return Y0+ST*(i+(b-M[i])/(M[i+1]-M[i]))},near=y=>Math.max(0,Math.min(M.length-1,Math.round((y-Y0)/ST)));
+const NM=b=>b<60?'Largo':b<66?'Larghetto':b<76?'Adagio':b<108?'Andante':b<120?'Moderato':b<168?'Allegro':b<200?'Presto':'Prestissimo';
+let wy=yOf(S.bpm),ds=[];
+function show(){$('bpm').textContent=S.bpm;const d=MT[S.m];$('nm').textContent=(d[2]===3?'점4분음표':S.m.endsWith('/8')?'8분음표':'4분음표')+' · '+NM(S.bpm);$('mt').textContent=d[0]+(d[3]?' ('+d[3]+')':'');
+marks.forEach(([p,t],i)=>{const on=M[i]===S.bpm;p.setAttribute('stroke',on?'#64D2FF':'#8fb4f0');p.setAttribute('opacity',on?1:.6);t.setAttribute('font-size',on?16:11.5);t.setAttribute('font-weight',on?800:600);t.setAttribute('fill',on?'#64D2FF':'#dbe8ff');t.setAttribute('opacity',on?1:.85)})}
+function set(b){b=Math.max(40,Math.min(208,Math.round(b)));if(b===S.bpm)return;S.bpm=b;show();keep()}
+function dots(){$('dots').textContent='';const a=MT[S.m][1],g=Math.min(30,190/a.length);ds=a.map((s,i)=>{const x=CX+(i-(a.length-1)/2)*g,r=s<0?3.6:Math.min(7.5,g*.3);return{s,h:el('circle',{cx:x,cy:434,r:20,fill:s===2?'url(#hr)':'url(#hl)',opacity:0},$('dots')),c:el('circle',{cx:x,cy:434,r,fill:s===2?'#FF375F':'#64D2FF',opacity:.38},$('dots'))}})}
+
+// 소리: 화면이 버벅여도 박자가 안 흔들리게, 소리 시계에 미리 줄 세워 둠
+let ac,on=false,nx=0,st=0,Q=[],cur=null,big=0,tm,wl,bg;
+function noise(){const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004));return b}
+function osc(t,f,v,l){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.001);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(mg);o.start(t);o.stop(t+l+.02)}
+function click(t,s){const v=s===2?.8:s===1?.75:s===0?.55:.16,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=bg;f.type='bandpass';f.frequency.value=s>0?2300:1750;f.Q.value=3;g.gain.value=v*1.6;n.connect(f).connect(g).connect(mg);n.start(t);
+osc(t,s>0?1250:940,v*.5,.045);if(s===2){osc(t,2637,.26,.5);osc(t,5920,.07,.28)}}   // 첫 박은 옛날 메트로놈처럼 종소리
+function plan(){const a=MT[S.m],n=a[1].length,dv=a[2]||1;if(nx<ac.currentTime-.05){nx=ac.currentTime+.05}
+while(nx<ac.currentTime+.2){const i=st%n,s=a[1][i],b=i%dv===0;click(nx,s);if(b)big++;Q.push({t:nx,i,b,k:big,d:60/S.bpm});nx+=60/S.bpm/dv;st=i+1}if(Q.length>60)Q.splice(0,30)}
+function wav(){const n=8000,b=new DataView(new ArrayBuffer(44+n)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let quiet;async function awake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+let mg,tone=null,te;
+function boot(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bg=noise()}
+// 아이폰 무음 모드에서도 나게: 새 기능이 있으면 그걸로, 없으면 소리 없는 파일을 같이 틀어서
+if(navigator.audioSession)navigator.audioSession.type='playback';else{if(!quiet){quiet=new Audio(wav());quiet.loop=true}quiet.play().catch(()=>{})}ac.resume()}
+const rest=()=>{if(!on&&!tone){quiet&&quiet.pause();ac&&ac.suspend()}};   // 아무 소리도 안 낼 때만 쉼
+function start(){boot();mg=ac.createGain();mg.connect(ac.destination);on=true;st=0;big=0;Q=[];bt=last=null;nx=ac.currentTime+.12;plan();tm=setInterval(plan,40);awake();icon()}
+function stop(){on=false;clearInterval(tm);mg&&mg.disconnect();wl&&wl.release().catch(()=>{});wl=null;rest();ds.forEach(d=>{d.c.setAttribute('opacity',.38);d.h.setAttribute('opacity',0)});icon()}
+// 도(가운데 도, 라=440 기준 261.63). 누르면 3초 동안 같은 크기로 울리다 딱 끊기고(지직 소리 안 나게 끝 0.008초만 내림), 울리는 중에 다시 누르면 멈춤. 작은 스피커에서도 들리게 배음을 섞음
+const DO=440*2**(-9/12),LEN=3;
+function hush(){clearTimeout(te);if(!tone)return;const g=tone;tone=null;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.004);setTimeout(()=>{g.disconnect();rest()},250);$('c').classList.remove('on')}
+function ring(){if(tone)return hush();boot();const t=ac.currentTime+.02,g=ac.createGain();g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.015);g.gain.setValueAtTime(.3,t+LEN-.008);g.gain.linearRampToValueAtTime(0,t+LEN);
+[[1,1],[2,.42],[3,.2],[4,.09],[5,.04]].forEach(([k,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=DO*k;q.gain.value=v;o.connect(q).connect(g);o.start(t);o.stop(t+LEN+.1)});tone=g;$('c').classList.add('on');te=setTimeout(hush,LEN*1000+40)}
+$('c').addEventListener('click',ring);
+const icon=()=>$('pp').setAttribute('d',on?'M6.5 4h4v16h-4zM13.5 4h4v16h-4z':'M7 4v16l13-8z');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(on||tone)){ac.resume();on&&awake()}});
+
+let ang=0,last=null,bt=null;
+function frame(){requestAnimationFrame(frame);const ty=yOf(S.bpm);wy+=(ty-wy)*(drag?1:.22);if(Math.abs(ty-wy)<.05)wy=ty;$('wt').setAttribute('transform',`translate(${CX} ${wy.toFixed(2)})`);
+if(on){const now=ac.currentTime-(ac.outputLatency||0);let q=null;for(const x of Q){if(x.t>now)break;q=x;if(x.b)bt=x}
+if(q&&q!==last){last=q;ds.forEach((d,i)=>{const h=i===q.i;d.c.setAttribute('opacity',h?1:.38);d.h.setAttribute('opacity',h&&d.s>=0?1:0)})}
+if(bt&&Q.includes(bt)&&now>=Q[0].t)ang=(bt.k%2?-1:1)*13*Math.cos(Math.PI*Math.min(1,(now-bt.t)/bt.d));else ang+=(-13-ang)*.35}else ang*=.9;   // 소리 날 때 추가 양쪽 끝에 닿음
+$('arm').setAttribute('transform',`rotate(${ang.toFixed(3)} ${CX} ${CY})`)}
+
+// 탭: 마지막 몇 번의 사이 시간으로 템포를 찾음
+let T=[],tt;function tap(e){const n=e.timeStamp;if(T.length&&n-T[T.length-1]>2000)T=[];T.push(n);if(T.length>7)T.shift();$('tap').classList.add('hit');clearTimeout(tt);tt=setTimeout(()=>$('tap').classList.remove('hit'),110);
+if(T.length>=3){const d=T.slice(1).map((x,i)=>x-T[i]).sort((a,b)=>a-b),m=d[d.length>>1],k=d.filter(x=>Math.abs(x-m)<m*.2);set(60000/(k.reduce((a,b)=>a+b,0)/k.length))}}
+$('tap').addEventListener('pointerdown',tap);
+
+// 추를 끌면 템포가 눈금대로 바뀌고, 몸통을 톡톡 두드리면 탭
+let drag=false,dn=null;const pos=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('svg').getScreenCTM().inverse());return p};
+$('svg').addEventListener('pointerdown',e=>{const p=pos(e),a=ang*Math.PI/180,x=CX+Math.sin(a)*(CY-wy),y=CY-Math.cos(a)*(CY-wy);if(p.x<40||p.x>302)return;$('svg').setPointerCapture(e.pointerId);dn={y:p.y,off:0,w:Math.hypot(p.x-x,p.y-y)<34};if(dn.w){dn.off=wy-p.y;drag=true;bub()}else tap(e)});
+$('svg').addEventListener('pointermove',e=>{if(!dn||!drag)return;const y=pos(e).y;set(M[near(y+dn.off)]);bub()});
+const bub=()=>{$('bub').style.display='';$('bub').setAttribute('transform',`translate(50 ${yOf(S.bpm)})`);$('bub').lastElementChild.textContent=S.bpm};
+['pointerup','pointercancel'].forEach(k=>$('svg').addEventListener(k,()=>{dn=null;drag=false;$('bub').style.display='none'}));
+
+// 더하기 빼기: 누르면 눈금 한 칸, 꾹 누르면 1씩
+for(const [id,s] of [['dn',-1],['up',1]]){let a,b,held;$(id).addEventListener('pointerdown',e=>{held=false;$(id).setPointerCapture(e.pointerId);a=setTimeout(()=>{held=true;set(S.bpm+s);b=setInterval(()=>set(S.bpm+s),140)},420)});
+const end=c=>{clearTimeout(a);clearInterval(b);if(c&&!held)set(s>0?M.find(m=>m>S.bpm)??208:[...M].reverse().find(m=>m<S.bpm)??40)};$(id).addEventListener('pointerup',()=>end(true));$(id).addEventListener('pointercancel',()=>end(false))}
+$('play').addEventListener('click',()=>on?stop():start());
+
+function pick(m){S.m=m;st=0;show();dots();last=null;keep()}
+const sheet=f=>{$('box').textContent='';f($('box'));$('sheet').classList.add('on')},shut=()=>$('sheet').classList.remove('on'),mk=(p,t,c,f,sm)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className=c;if(sm){const s=document.createElement('small');s.textContent=sm;b.append(s)}b.onclick=f;p.append(b);return b},hd=(p,t)=>{const h=document.createElement('h3');h.textContent=t;p.append(h)};
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))shut()});
+$('meter').onclick=()=>sheet(b=>{hd(b,'박자 고르기');const g=document.createElement('div');g.className='gr';b.append(g);for(const k in MT)mk(g,MT[k][0],k===S.m?'on':'',()=>{pick(k);shut()},MT[k][3]||'')});
+$('save').onclick=()=>sheet(function draw(b){b.textContent='';hd(b,'자주 쓰는 템포');const k=S.bpm+'|'+S.m;if(!S.list.includes(k))mk(b,`${S.bpm}, ${MT[S.m][0]} 저장하기`,'wide',()=>{S.list.unshift(k);keep();draw(b)});
+if(!S.list.length){const p=document.createElement('div');p.className='no';p.textContent='아직 저장한 게 없어';b.append(p)}
+S.list.forEach(x=>{const [v,m]=x.split('|');if(!MT[m])return;const r=document.createElement('div');r.className='rw';b.append(r);mk(r,`${v}, ${MT[m][0]}`,'',()=>{set(+v);pick(m);shut()});mk(r,'빼기','',()=>{S.list=S.list.filter(y=>y!==x);keep();draw(b)})})});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();on?stop():start()}else if(e.key==='t'||e.key==='ㅅ')tap(e);else if(e.key==='ArrowUp')set(S.bpm+1);else if(e.key==='ArrowDown')set(S.bpm-1)});
+show();dots();icon();frame();
+if(location.protocol==='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});   // 인터넷 없이도 열리게
+</script></body></html>
