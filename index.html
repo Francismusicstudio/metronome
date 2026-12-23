@@ -74,24 +74,27 @@ let quiet;async function awake(){try{wl=await navigator.wakeLock?.request('scree
 let mg,tone=null,te;
 function boot(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bg=noise()}
 // 아이폰 무음 모드에서도 나게: 새 기능이 있으면 그걸로, 없으면 소리 없는 파일을 같이 틀어서
-if(navigator.audioSession)navigator.audioSession.type='playback';else{if(!quiet){quiet=new Audio(wav());quiet.loop=true}quiet.play().catch(()=>{})}ac.resume()}
+if(navigator.audioSession){if(navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}else{if(!quiet){quiet=new Audio(wav());quiet.loop=true}quiet.play().catch(()=>{})}ac.resume()}
 const rest=()=>{if(!on&&!tone){quiet&&quiet.pause();ac&&ac.suspend()}};   // 아무 소리도 안 낼 때만 쉼
 function start(){boot();mg=ac.createGain();mg.connect(ac.destination);on=true;st=0;big=0;Q=[];bt=last=null;nx=ac.currentTime+.12;plan();tm=setInterval(plan,40);awake();icon()}
-function stop(){on=false;clearInterval(tm);mg&&mg.disconnect();wl&&wl.release().catch(()=>{});wl=null;rest();ds.forEach(d=>{d.c.setAttribute('opacity',.38);d.h.setAttribute('opacity',0)});icon()}
+function stop(){on=false;clearInterval(tm);mg&&mg.disconnect();wl&&wl.release().catch(()=>{});wl=null;later();ds.forEach(d=>{d.c.setAttribute('opacity',.38);d.h.setAttribute('opacity',0)});icon()}
 // 도(가운데 도, 라=440 기준 261.63). 누르면 3초 동안 같은 크기로 울리다 딱 끊기고(지직 소리 안 나게 끝 0.008초만 내림), 울리는 중에 다시 누르면 멈춤. 작은 스피커에서도 들리게 배음을 섞음
 const DO=440*2**(-9/12),LEN=3;
-function hush(){clearTimeout(te);if(!tone)return;const g=tone;tone=null;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.004);setTimeout(()=>{g.disconnect();rest()},250);$('c').classList.remove('on')}
+function hush(){clearTimeout(te);if(!tone)return;const g=tone;tone=null;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.004);setTimeout(()=>{g.disconnect();later()},250);$('c').classList.remove('on')}
 function ring(){if(tone)return hush();boot();const t=ac.currentTime+.02,g=ac.createGain();g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.015);g.gain.setValueAtTime(.3,t+LEN-.008);g.gain.linearRampToValueAtTime(0,t+LEN);
 [[1,1],[2,.42],[3,.2],[4,.09],[5,.04]].forEach(([k,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=DO*k;q.gain.value=v;o.connect(q).connect(g);o.start(t);o.stop(t+LEN+.1)});tone=g;$('c').classList.add('on');te=setTimeout(hush,LEN*1000+40)}
 $('c').addEventListener('click',ring);
 // 템포 바꿀 때 눈금마다 틱: 메트로놈 소리와 안 헷갈리게 짧고 높고 작게, 재생 중엔 더 작게. 휙 넘기면 지나간 눈금만큼(최대 4번)
 let tr,tl=0;function tk(n){const v=on?.22:.5;for(let i=0;i<Math.min(4,n);i++){const t=Math.max(ac.currentTime+.003,tl+.022),b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();if(t>ac.currentTime+.1)break;tl=t;
 b.buffer=bg;f.type='bandpass';f.frequency.value=4200;f.Q.value=2.5;g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.012);b.connect(f).connect(g).connect(ac.destination);b.start(t);b.stop(t+.015)}}
-function tick(n=1){if(!n)return;if(!ac||ac.state!=='running'){const w=performance.now();boot();ac.resume().then(()=>{if(performance.now()-w<200)tk(1)}).catch(()=>{})}else tk(n);clearTimeout(tr);tr=setTimeout(rest,1500)}
+function tick(n=1){if(!n)return;if(!ac||ac.state!=='running'){const w=performance.now();boot();ac.resume().then(()=>{if(performance.now()-w<700)tk(1)}).catch(()=>{})}else tk(n);later()}
+// 아이폰은 소리를 껐다 켜는 데 오래 걸려서, 만지는 동안과 그 뒤 1분은 켜 둠
+const later=()=>{clearTimeout(tr);tr=setTimeout(rest,60000)};
 // 아이폰은 손을 뗄 때 소리가 풀려서, 처음 한 번 미리 풀어 둠
-addEventListener('pointerup',()=>{if(!ac||ac.state!=='running'){boot();clearTimeout(tr);tr=setTimeout(rest,1500)}});
+const wake=()=>{if(!ac||ac.state!=='running'){boot();const b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,ac.sampleRate);b.connect(ac.destination);b.start()}later()};
+['pointerdown','pointerup','touchend','click'].forEach(k=>addEventListener(k,wake,true));
 const icon=()=>$('pp').setAttribute('d',on?'M6.5 4h4v16h-4zM13.5 4h4v16h-4z':'M7 4v16l13-8z');
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(on||tone)){ac.resume();on&&awake()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest();if(!document.hidden&&(on||tone)){ac.resume();on&&awake()}});
 
 let ang=0,last=null,bt=null;
 function frame(){requestAnimationFrame(frame);const ty=yOf(S.bpm);wy+=(ty-wy)*(drag?1:.22);if(Math.abs(ty-wy)<.05)wy=ty;$('wt').setAttribute('transform',`translate(${CX} ${wy.toFixed(2)})`);
