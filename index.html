@@ -84,6 +84,12 @@ function hush(){clearTimeout(te);if(!tone)return;const g=tone;tone=null;const t=
 function ring(){if(tone)return hush();boot();const t=ac.currentTime+.02,g=ac.createGain();g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.015);g.gain.setValueAtTime(.3,t+LEN-.008);g.gain.linearRampToValueAtTime(0,t+LEN);
 [[1,1],[2,.42],[3,.2],[4,.09],[5,.04]].forEach(([k,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=DO*k;q.gain.value=v;o.connect(q).connect(g);o.start(t);o.stop(t+LEN+.1)});tone=g;$('c').classList.add('on');te=setTimeout(hush,LEN*1000+40)}
 $('c').addEventListener('click',ring);
+// 템포 바꿀 때 눈금마다 틱: 메트로놈 소리와 안 헷갈리게 짧고 높고 작게, 재생 중엔 더 작게. 휙 넘기면 지나간 눈금만큼(최대 4번)
+let tr,tl=0;function tk(n){const v=on?.22:.5;for(let i=0;i<Math.min(4,n);i++){const t=Math.max(ac.currentTime+.003,tl+.022),b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();if(t>ac.currentTime+.1)break;tl=t;
+b.buffer=bg;f.type='bandpass';f.frequency.value=4200;f.Q.value=2.5;g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.012);b.connect(f).connect(g).connect(ac.destination);b.start(t);b.stop(t+.015)}}
+function tick(n=1){if(!n)return;if(!ac||ac.state!=='running'){const w=performance.now();boot();ac.resume().then(()=>{if(performance.now()-w<200)tk(1)}).catch(()=>{})}else tk(n);clearTimeout(tr);tr=setTimeout(rest,1500)}
+// 아이폰은 손을 뗄 때 소리가 풀려서, 처음 한 번 미리 풀어 둠
+addEventListener('pointerup',()=>{if(!ac||ac.state!=='running'){boot();clearTimeout(tr);tr=setTimeout(rest,1500)}});
 const icon=()=>$('pp').setAttribute('d',on?'M6.5 4h4v16h-4zM13.5 4h4v16h-4z':'M7 4v16l13-8z');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(on||tone)){ac.resume();on&&awake()}});
 
@@ -102,13 +108,13 @@ $('tap').addEventListener('pointerdown',tap);
 // 추를 끌면 템포가 눈금대로 바뀌고, 몸통을 톡톡 두드리면 탭
 let drag=false,dn=null;const pos=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('svg').getScreenCTM().inverse());return p};
 $('svg').addEventListener('pointerdown',e=>{const p=pos(e),a=ang*Math.PI/180,x=CX+Math.sin(a)*(CY-wy),y=CY-Math.cos(a)*(CY-wy);if(p.x<40||p.x>302)return;$('svg').setPointerCapture(e.pointerId);dn={y:p.y,off:0,w:Math.hypot(p.x-x,p.y-y)<34};if(dn.w){dn.off=wy-p.y;drag=true;bub()}else tap(e)});
-$('svg').addEventListener('pointermove',e=>{if(!dn||!drag)return;const y=pos(e).y;set(M[near(y+dn.off)]);bub()});
+$('svg').addEventListener('pointermove',e=>{if(!dn||!drag)return;const i=near(pos(e).y+dn.off),o=S.bpm;set(M[i]);if(S.bpm!==o)tick(Math.max(1,Math.abs(i-near(yOf(o)))));bub()});
 const bub=()=>{$('bub').style.display='';$('bub').setAttribute('transform',`translate(50 ${yOf(S.bpm)})`);$('bub').lastElementChild.textContent=S.bpm};
 ['pointerup','pointercancel'].forEach(k=>$('svg').addEventListener(k,()=>{dn=null;drag=false;$('bub').style.display='none'}));
 
 // 더하기 빼기: 누르면 눈금 한 칸, 꾹 누르면 1씩
-for(const [id,s] of [['dn',-1],['up',1]]){let a,b,held;$(id).addEventListener('pointerdown',e=>{held=false;$(id).setPointerCapture(e.pointerId);a=setTimeout(()=>{held=true;set(S.bpm+s);b=setInterval(()=>set(S.bpm+s),140)},420)});
-const end=c=>{clearTimeout(a);clearInterval(b);if(c&&!held)set(s>0?M.find(m=>m>S.bpm)??208:[...M].reverse().find(m=>m<S.bpm)??40)};$(id).addEventListener('pointerup',()=>end(true));$(id).addEventListener('pointercancel',()=>end(false))}
+for(const [id,s] of [['dn',-1],['up',1]]){let a,b,held;const go=v=>{const o=S.bpm;set(v);if(S.bpm!==o)tick()};$(id).addEventListener('pointerdown',e=>{held=false;$(id).setPointerCapture(e.pointerId);a=setTimeout(()=>{held=true;go(S.bpm+s);b=setInterval(()=>go(S.bpm+s),140)},420)});
+const end=c=>{clearTimeout(a);clearInterval(b);if(c&&!held)go(s>0?M.find(m=>m>S.bpm)??208:[...M].reverse().find(m=>m<S.bpm)??40)};$(id).addEventListener('pointerup',()=>end(true));$(id).addEventListener('pointercancel',()=>end(false))}
 $('play').addEventListener('click',()=>on?stop():start());
 
 function pick(m){S.m=m;st=0;show();dots();last=null;keep()}
