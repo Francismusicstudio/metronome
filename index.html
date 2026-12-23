@@ -85,8 +85,10 @@ function ring(){if(tone)return hush();boot();const t=ac.currentTime+.02,g=ac.cre
 [[1,1],[2,.42],[3,.2],[4,.09],[5,.04]].forEach(([k,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=DO*k;q.gain.value=v;o.connect(q).connect(g);o.start(t);o.stop(t+LEN+.1)});tone=g;$('c').classList.add('on');te=setTimeout(hush,LEN*1000+40)}
 $('c').addEventListener('click',ring);
 // 템포 바꿀 때 눈금마다 틱: 메트로놈 소리와 안 헷갈리게 짧고 높고 작게, 재생 중엔 더 작게. 휙 넘기면 지나간 눈금만큼(최대 4번)
-let tr,tl=0;function tk(n){const v=on?.22:.5;for(let i=0;i<Math.min(4,n);i++){const t=Math.max(ac.currentTime+.003,tl+.022),b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();if(t>ac.currentTime+.1)break;tl=t;
-b.buffer=bg;f.type='bandpass';f.frequency.value=4200;f.Q.value=2.5;g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.012);b.connect(f).connect(g).connect(ac.destination);b.start(t);b.stop(t+.015)}}
+// 소리 모양을 미리 구워 둠: 아이폰은 소리 시계가 늦어서, 틀면서 줄이면 시작도 하기 전에 다 줄어 버림
+let tr,tl=0,tb;function bake(){const r=ac.sampleRate,n=r*.014|0,b=ac.createBuffer(1,n,r),d=b.getChannelData(0),x=bg.getChannelData(0),w=2*Math.PI*4200/r,a=Math.sin(w)/5,k=1+a;let x1=0,x2=0,y1=0,y2=0;
+for(let i=0;i<n;i++){const y=(a*x[i]-a*x2+2*Math.cos(w)*y1-(1-a)*y2)/k;x2=x1;x1=x[i];y2=y1;y1=y;d[i]=y*Math.exp(-i/r*560)}const m=Math.max(...d.map(Math.abs));for(let i=0;i<n;i++)d[i]/=m;return b}
+function tk(n){tb=tb||bake();for(let i=0;i<Math.min(4,n);i++){const t=Math.max(ac.currentTime,tl+.022),b=ac.createBufferSource(),g=ac.createGain();if(t>ac.currentTime+.1)break;tl=t;b.buffer=tb;g.gain.value=on?.24:.55;b.connect(g).connect(ac.destination);b.start(t)}}
 function tick(n=1){if(!n)return;if(!ac||ac.state!=='running'){const w=performance.now();boot();ac.resume().then(()=>{if(performance.now()-w<700)tk(1)}).catch(()=>{})}else tk(n);later()}
 // 아이폰은 소리를 껐다 켜는 데 오래 걸려서, 만지는 동안과 그 뒤 1분은 켜 둠
 const later=()=>{clearTimeout(tr);tr=setTimeout(rest,60000)};
